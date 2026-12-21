@@ -1,0 +1,789 @@
+
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: #101113;
+        overflow: hidden;
+      }
+      :root {
+        color-scheme: dark;
+        font:
+          14px/1.4 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        --text: #f4f4f5;
+        --muted: #a3a5ab;
+        --line: rgba(255, 255, 255, 0.1);
+        --soft: rgba(255, 255, 255, 0.09);
+        --soft2: rgba(255, 255, 255, 0.16);
+        --glass: rgba(16, 16, 18, 0.6);
+      }
+      * {
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+      }
+      *::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      *::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      *::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.28);
+        border-radius: 4px;
+      }
+      @media (hover: hover) {
+        *::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.45);
+        }
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+      }
+      .app {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        --top: env(safe-area-inset-top, 0px);
+        --bot: calc(10px + env(safe-area-inset-bottom, 0px));
+        --dock: 64px;
+      }
+      .glass {
+        background: var(--glass);
+        backdrop-filter: blur(16px) saturate(1.2);
+        -webkit-backdrop-filter: blur(16px) saturate(1.2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      .stage {
+        position: absolute;
+        inset: 0;
+      }
+      .stage canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+      }
+      .stage canvas.fill {
+        object-fit: cover;
+      }
+      button,
+      .btn {
+        font: inherit;
+        color: var(--text);
+        background: var(--soft);
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: background 0.15s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @media (hover: hover) {
+        button:hover,
+        .btn:hover {
+          background: var(--soft2);
+        }
+        button.primary:hover,
+        button.active:hover {
+          background: #fff;
+        }
+      }
+      button:active,
+      .btn:active {
+        background: var(--soft2);
+      }
+      button:focus-visible,
+      .btn:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.85);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button.primary,
+      button.active,
+      .item.on .name {
+        background: #f4f4f5;
+        color: #151517;
+      }
+      button.icon {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        flex: none;
+      }
+      input,
+      select {
+        font: inherit;
+        color: var(--text);
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 8px;
+        min-width: 0;
+        accent-color: #e9e9eb;
+      }
+      select option {
+        background: #222;
+        color: #fff;
+      }
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        padding: 0;
+      }
+      input[type="range"] {
+        padding: 0;
+        background: none;
+        border: 0;
+      }
+      .bar.glass {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: calc(58px + var(--top));
+        padding: var(--top) 12px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        z-index: 4;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .title {
+        flex: 1;
+        text-align: center;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .menu {
+        position: relative;
+      }
+      .pop {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        width: 260px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 6;
+        background: rgba(24, 24, 27, 0.92);
+      }
+      .pop .btn,
+      .pop button {
+        text-align: center;
+      }
+      .pop label:not(.btn) {
+        display: flex;
+      }
+      .pop .export-setting {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 8px;
+      }
+      .pop .export-setting span {
+        color: var(--muted);
+      }
+      #note {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--top) + 62px);
+        transform: translateX(-50%);
+        margin: 0;
+        padding: 6px 14px;
+        border-radius: 10px;
+        background: rgba(24, 24, 27, 0.9);
+        border: 1px solid var(--line);
+        z-index: 5;
+        max-width: 80vw;
+        text-align: center;
+      }
+      #note:empty {
+        display: none;
+      }
+      .strip {
+        position: absolute;
+        left: 8px;
+        top: calc(var(--top) + 62px);
+        bottom: calc(var(--bot) + var(--dock) + 8px);
+        width: 50px;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 3;
+      }
+      .layers {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-bottom: 180px;
+        overscroll-behavior: contain;
+      }
+      .layers button {
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+      }
+      .layers button.dragging {
+        opacity: 0.45;
+        cursor: grabbing;
+      }
+      .layers button.drop-before {
+        box-shadow: 0 -2px 0 #f4f4f5;
+      }
+      .layers button.drop-after {
+        box-shadow: 0 2px 0 #f4f4f5;
+      }
+      .tools {
+        position: absolute;
+        left: 8px;
+        bottom: calc(var(--bot) + var(--dock) + 8px);
+        width: 50px;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        z-index: 3;
+      }
+      .strip button {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        background: transparent;
+        color: #d9dadd;
+        flex: none;
+      }
+      .strip button.active {
+        background: #f4f4f5;
+        color: #151517;
+      }
+      .strip .dim {
+        opacity: 0.4;
+      }
+      @media (hover: hover) {
+        .strip button:hover {
+          background: var(--soft2);
+          color: var(--text);
+        }
+        .strip button.active:hover {
+          background: #fff;
+          color: #151517;
+        }
+      }
+      .tools button {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .panel {
+        position: absolute;
+        left: 66px;
+        top: calc(var(--top) + 62px);
+        bottom: calc(var(--bot) + var(--dock) + 8px);
+        width: 350px;
+        display: flex;
+        flex-direction: column;
+        z-index: 3;
+      }
+      .phead {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 8px 4px;
+      }
+      .phead h2 {
+        margin: 0 auto 0 4px;
+        font-size: 16px;
+        text-transform: capitalize;
+      }
+      .acts {
+        display: flex;
+        gap: 2px;
+      }
+      .acts .icon {
+        width: 34px;
+        height: 34px;
+        background: transparent;
+      }
+      .pbody {
+        flex: 1;
+        overflow: auto;
+        padding: 4px 14px 14px;
+        overscroll-behavior: contain;
+      }
+      .pbody h2 {
+        font-size: 12px;
+        margin: 16px 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .tabtools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 6px 0 4px;
+      }
+      .tabtools .tabsel {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        margin: 0;
+      }
+      .tabtools button {
+        flex: none;
+        padding: 6px 8px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .dock {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: var(--bot);
+        height: var(--dock);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 12px;
+        z-index: 3;
+      }
+      .play {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        padding: 0;
+        background: #f4f4f5;
+        color: #151517;
+        flex: none;
+      }
+      .play:hover {
+        background: #fff;
+      }
+      .time {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .wave {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+        touch-action: none;
+      }
+      .wave i {
+        flex: 1;
+        min-width: 0;
+        background: rgba(255, 255, 255, 0.28);
+        border-radius: 2px;
+      }
+      .wave i.on {
+        background: #fff;
+      }
+      .play[aria-label="Play"] svg {
+        transform: translateX(1.5px);
+      }
+      .unfocus {
+        position: absolute;
+        top: calc(var(--top) + 10px);
+        right: 12px;
+        padding: 10px 14px;
+        z-index: 5;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .grid > * {
+        text-align: center;
+      }
+      .nav-panel.add-panel .grid + .grid {
+        margin-top: 8px;
+      }
+      .prec {
+        margin: 4px 0 6px;
+      }
+      .prec span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      .prec .row {
+        flex-wrap: nowrap;
+      }
+      .prec button {
+        flex: 1;
+        padding: 6px 2px;
+        font-size: 12px;
+      }
+      .picker {
+        margin: 8px 0;
+      }
+      .thumbs {
+        display: flex;
+        gap: 6px;
+        overflow: auto;
+        padding-bottom: 6px;
+        margin-bottom: 6px;
+        overscroll-behavior: contain;
+      }
+      .thumbs button {
+        flex: none;
+        width: 52px;
+        height: 52px;
+        padding: 4px;
+        background: #000;
+        border: 1px solid var(--line);
+      }
+      .thumbs img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .thumbs button.active {
+        outline: 2px solid #fff;
+      }
+      .panel label:not(.btn):not(.en) {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 8px;
+        align-items: center;
+        margin: 8px 0;
+      }
+      .panel label:not(.btn):not(.en):has(.ctl) {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .panel label > span {
+        color: var(--muted);
+        text-transform: capitalize;
+      }
+      .panel label.en {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 8px 0;
+      }
+      .ctl {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .ctl input[type="range"] {
+        flex: 1;
+        min-width: 0;
+      }
+      .ctl .val {
+        width: 72px;
+      }
+      .ctl button {
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+      }
+      fieldset:disabled {
+        opacity: 0.4;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .app.focus .bar,
+      .app.focus .strip,
+      .app.focus .panel {
+        display: none;
+      }
+      .editor {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
+          calc(12px + env(safe-area-inset-bottom, 0px));
+        background: #101113;
+      }
+      .editor svg {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        touch-action: none;
+        cursor: crosshair;
+        border-radius: 8px;
+      }
+      .editor button.active {
+        background: #f4f4f5;
+        color: #151517;
+      }
+      @media (max-width: 860px) and (orientation: portrait),
+        (max-width: 560px) {
+        .app {
+          --dock: 58px;
+        }
+        .title,
+        .brand b {
+          display: none;
+        }
+        .actions {
+          flex: 1;
+          justify-content: flex-end;
+        }
+        .bar.glass {
+          padding-left: 8px;
+          padding-right: 8px;
+          gap: 6px;
+        }
+        .stage canvas {
+          top: calc(58px + var(--top));
+          height: calc(100% - 58px - var(--top));
+          object-position: center top;
+        }
+        .app.focus .stage canvas {
+          top: 0;
+          height: 100%;
+          object-position: center;
+        }
+        .panel {
+          left: 66px;
+          right: 8px;
+          width: auto;
+          top: auto;
+          max-height: min(50dvh, 440px);
+        }
+        .dock {
+          gap: 8px;
+          padding: 0 10px;
+        }
+        .play {
+          width: 40px;
+          height: 40px;
+        }
+        .time {
+          font-size: 12px;
+        }
+        .pop {
+          position: fixed;
+          left: 8px;
+          right: 8px;
+          top: calc(var(--top) + 62px);
+          width: auto;
+        }
+      }
+      @media (orientation: landscape) {
+        :root {
+          font:
+            13px/1.35 system-ui,
+            -apple-system,
+            "Segoe UI",
+            sans-serif;
+        }
+        .app {
+          --dock: 54px;
+        }
+        .bar.glass {
+          height: calc(52px + var(--top));
+          padding-left: 10px;
+          padding-right: 10px;
+          gap: 8px;
+        }
+        .brand {
+          gap: 6px;
+        }
+        .brand svg {
+          width: 20px;
+          height: 20px;
+        }
+        button.icon {
+          width: 34px;
+          height: 34px;
+        }
+        .strip {
+          left: 8px;
+          top: calc(var(--top) + 56px);
+          bottom: calc(var(--bot) + var(--dock) + 6px);
+          width: 44px;
+          padding: 4px;
+        }
+        .strip button {
+          width: 34px;
+          height: 34px;
+        }
+        .layers {
+          padding-bottom: 0;
+        }
+        .tools {
+          position: absolute;
+          left: auto;
+          right: 8px;
+          top: calc(var(--top) + 56px);
+          bottom: calc(var(--bot) + var(--dock) + 6px);
+          width: 44px;
+          padding: 4px;
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          background: var(--glass);
+          backdrop-filter: blur(16px) saturate(1.2);
+          -webkit-backdrop-filter: blur(16px) saturate(1.2);
+          z-index: 3;
+        }
+        .tools button {
+          width: 34px;
+          height: 34px;
+        }
+        .panel {
+          top: calc(var(--top) + 56px);
+          bottom: calc(var(--bot) + var(--dock) + 6px);
+          width: min(290px, 34vw);
+        }
+        .panel.layer-panel {
+          left: 58px;
+          right: auto;
+        }
+        .panel.nav-panel {
+          left: auto;
+          right: 58px;
+        }
+        .panel.presets-panel {
+          height: auto;
+          bottom: auto;
+        }
+        .panel.presets-panel .pbody {
+          flex: 0 1 auto;
+        }
+        .phead {
+          padding: 5px 6px 2px;
+        }
+        .phead h2 {
+          font-size: 14px;
+        }
+        .phead .icon,
+        .acts .icon {
+          width: 30px;
+          height: 30px;
+        }
+        .acts {
+          gap: 0;
+        }
+        .pbody {
+          padding: 3px 10px 10px;
+        }
+        .pbody h2 {
+          margin: 12px 0 6px;
+        }
+        .panel label:not(.btn):not(.en) {
+          grid-template-columns: 78px 1fr;
+          gap: 6px;
+          margin: 6px 0;
+        }
+        .panel label.en {
+          margin: 6px 0;
+        }
+        .dock {
+          height: var(--dock);
+          gap: 8px;
+          padding: 0 10px;
+        }
+        .play {
+          width: 38px;
+          height: 38px;
+        }
+        .wave {
+          height: 36px;
+        }
+        .time {
+          font-size: 12px;
+        }
+        .pop {
+          top: calc(100% + 6px);
+        }
+      }
+      @media (max-height: 520px) and (orientation: landscape) {
+        .app {
+          --dock: 48px;
+        }
+        .panel {
+          width: min(270px, 32vw);
+        }
+        .play {
+          width: 34px;
+          height: 34px;
+        }
+      }
+    
